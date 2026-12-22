@@ -14,8 +14,7 @@ done
 
 if [[ -n "${OPENTTD_DATA_DIR:-}" ]]; then
   DATA_DIR="$OPENTTD_DATA_DIR"
-elif [[ -d "$HOME/.var/app/org.openttd.OpenTTD/data/openttd" ]] \
-     && command -v flatpak >/dev/null 2>&1 \
+elif command -v flatpak >/dev/null 2>&1 \
      && flatpak info org.openttd.OpenTTD >/dev/null 2>&1; then
   DATA_DIR="$HOME/.var/app/org.openttd.OpenTTD/data/openttd"
 elif [[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/openttd" ]]; then
