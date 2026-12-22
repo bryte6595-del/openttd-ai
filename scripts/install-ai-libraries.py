@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Install Transport Empire's BaNaNaS AI libraries through OpenTTD itself."""
+
+import os
+import pty
+import re
+import select
+import shutil
+import subprocess
+import sys
+import time
+
+LIBRARIES = {
+    "434c4346": "AILib Common 2",
+    "434c414c": "AILib List 3",
+    "434c5346": "AILib.String 2",
+}
+ANSI = re.compile(r"\x1b\\[[0-?]*[ -/]*[@-~]")
+ROW = re.compile(r"^\s*(\d+),\s*AI library,\s*([^,]+),\s*([^,]+),\s*([0-9a-fA-F]{8}),")
+
+
+def executable():
+    override = os.environ.get("OPENTTD_BIN")
+    if override:
+        return [override]
+    native = shutil.which("openttd")
+    if native:
+        return [native]
+    flatpak = shutil.which("flatpak")
+    if flatpak:
+        try:
+            result = subprocess.run(
+                [flatpak, "info", "org.openttd.OpenTTD"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=10,
+            )
+            if result.returncode == 0:
+                return [flatpak, "run", "org.openttd.OpenTTD"]
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    raise RuntimeError("OpenTTD was not found. Install OpenTTD first, then rerun this installer.")
+
+
+def main():
+    command = executable() + ["-D", "-x"]
+    master, slave = pty.openpty()
+    process = subprocess.Popen(
+        command,
+        stdin=slave,
+        stdout=slave,
+        stderr=slave,
+        close_fds=True,
+        start_new_session=True,
+    )
+    os.close(slave)
+    buffer = ""
+
+    def read_until(marker, timeout, description):
+        nonlocal buffer
+        deadline = time.monotonic() + timeout
+        while marker not in buffer:
+            if process.poll() is not None:
+                raise RuntimeError("OpenTTD exited before " + description + ".")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Timed out while " + description + ".")
+            ready, _, _ = select.select([master], [], [], min(1.0, remaining))
+            if ready:
+                try:
+                    chunk = os.read(master, 65536).decode("utf-8", "replace")
+                except OSError:
+                    raise RuntimeError("OpenTTD closed its console unexpectedly.")
+                buffer += chunk
+                if len(buffer) > 2_000_000:
+                    buffer = buffer[-1_000_000:]
+        before, buffer = buffer.split(marker, 1)
+        return ANSI.sub("", before)
+
+    def send(line):
+        os.write(master, (line + "\n").encode())
+
+    try:
+        # Give the dedicated server time to initialize its console.
+        time.sleep(4)
+        if process.poll() is not None:
+            raise RuntimeError("OpenTTD could not start its temporary content session.")
+
+        print("Connecting to OpenTTD's online content catalogue...")
+        send("content update")
+        update_log = read_until(
+            "Content server connection closed.", 120, "updating the content catalogue"
+        )
+        if "connection failed" in update_log.lower():
+            raise RuntimeError("OpenTTD could not connect to its online content service.")
+
+        send("content state")
+        send("echo __TRANSPORT_EMPIRE_STATE_END__")
+        state_log = read_until(
+            "__TRANSPORT_EMPIRE_STATE_END__", 30, "reading the content catalogue"
+        )
+        found = {}
+        for line in ANSI.sub("", state_log).replace("\r", "").splitlines():
+            match = ROW.match(line)
+            if match:
+                numeric_id, _, _, unique_id = match.groups()
+                uid = unique_id.upper()
+                if uid in LIBRARIES:
+                    found[uid] = numeric_id
+
+        missing = [name for uid, name in LIBRARIES.items() if uid not in found]
+        if missing:
+            raise RuntimeError(
+                "The online catalogue did not contain: " + ", ".join(missing)
+            )
+
+        for uid in LIBRARIES:
+            send("content select " + found[uid])
+
+        send("content select")
+        send("echo __TRANSPORT_EMPIRE_SELECTED_END__")
+        selected_log = read_until(
+            "__TRANSPORT_EMPIRE_SELECTED_END__", 30, "checking library dependencies"
+        )
+        selected_rows = []
+        for line in ANSI.sub("", selected_log).replace("\r", "").splitlines():
+            match = ROW.match(line)
+            if match:
+                numeric_id, state, name, unique_id = match.groups()
+                if state.strip() in ("Selected", "Dep Selected"):
+                    selected_rows.append((numeric_id, name.strip(), unique_id.upper()))
+
+        print("Downloading required libraries and any missing dependencies...")
+        send("content download")
+        download_log = read_until(
+            "Downloading ", 30, "starting the library download"
+        )
+        count_match = re.search(r"Downloading (\d+) file\(s\)", download_log)
+        if not count_match:
+            # The marker itself is split out of the buffer; recover the line prefix.
+            count_match = re.search(r"Downloading (\d+) file\(s\)", download_log)
+        if not count_match:
+            raise RuntimeError("OpenTTD did not report a download count.")
+        expected = int(count_match.group(1))
+
+        if expected:
+            completed = len(re.findall(r"Completed download of ", download_log))
+            deadline = time.monotonic() + 300
+            while completed < expected:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise RuntimeError(
+                        f"Only {completed} of {expected} content files finished downloading."
+                    )
+                ready, _, _ = select.select([master], [], [], min(1.0, remaining))
+                if ready:
+                    chunk = os.read(master, 65536).decode("utf-8", "replace")
+                    buffer += chunk
+                    completed += len(
+                        re.findall(r"Completed download of ", ANSI.sub("", chunk))
+                    )
+        send("rescan_ai")
+        send("quit")
+        try:
+            process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            process.terminate()
+            process.wait(timeout=5)
+
+        print("All required AI libraries are installed.")
+        return 0
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+        os.close(master)
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        print("AI library installation failed: " + str(error), file=sys.stderr)
+        raise SystemExit(1)
