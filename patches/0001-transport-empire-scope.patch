@@ -1,6 +1,6 @@
-diff -ruN openttd-original/AI-Trans-260626/base/connector.nut openttd-work/AI-Trans-260626/base/connector.nut
---- openttd-original/AI-Trans-260626/base/connector.nut
-+++ openttd-work/AI-Trans-260626/base/connector.nut
+diff --git a/base/connector.nut b/base/connector.nut
+--- a/base/connector.nut
++++ b/base/connector.nut
 @@ -128,7 +128,12 @@
  			self._Track = -1;
  			return;
@@ -15,9 +15,9 @@ diff -ruN openttd-original/AI-Trans-260626/base/connector.nut openttd-work/AI-Tr
  		cargoes.KeepValue(1);
  		if (cargoes.IsEmpty()) {
  			self.Warn("could not select any cargo");
-diff -ruN openttd-original/AI-Trans-260626/ext/xcargo.nut openttd-work/AI-Trans-260626/ext/xcargo.nut
---- openttd-original/AI-Trans-260626/ext/xcargo.nut
-+++ openttd-work/AI-Trans-260626/ext/xcargo.nut
+diff --git a/ext/xcargo.nut b/ext/xcargo.nut
+--- a/ext/xcargo.nut
++++ b/ext/xcargo.nut
 @@ -127,6 +127,10 @@
  		return -1;
  	}
@@ -29,9 +29,9 @@ diff -ruN openttd-original/AI-Trans-260626/ext/xcargo.nut openttd-work/AI-Trans-
  	function MatchSetting(cargo) {
  		local is_pax = AICargo.HasCargoClass(cargo, AICargo.CC_PASSENGERS);
  		if (is_pax && Setting.AllowPax) return true;
-diff -ruN openttd-original/AI-Trans-260626/info.nut openttd-work/AI-Trans-260626/info.nut
---- openttd-original/AI-Trans-260626/info.nut
-+++ openttd-work/AI-Trans-260626/info.nut
+diff --git a/info.nut b/info.nut
+--- a/info.nut
++++ b/info.nut
 @@ -9,11 +9,11 @@
  class Trans19 extends AIInfo
  {
@@ -61,9 +61,9 @@ diff -ruN openttd-original/AI-Trans-260626/info.nut openttd-work/AI-Trans-260626
  				flags = AICONFIG_BOOLEAN + AICONFIG_INGAME
  			});
  		}
-diff -ruN openttd-original/AI-Trans-260626/manager/roadconnector.nut openttd-work/AI-Trans-260626/manager/roadconnector.nut
---- openttd-original/AI-Trans-260626/manager/roadconnector.nut
-+++ openttd-work/AI-Trans-260626/manager/roadconnector.nut
+diff --git a/manager/roadconnector.nut b/manager/roadconnector.nut
+--- a/manager/roadconnector.nut
++++ b/manager/roadconnector.nut
 @@ -26,12 +26,9 @@
  	function On_Start() {
  		if (Service.IsNotAllowed(_V_Type)) return;
@@ -79,18 +79,18 @@ diff -ruN openttd-original/AI-Trans-260626/manager/roadconnector.nut openttd-wor
 +		AIRoad.SetCurrentRoadType(AIRoad.ROADTYPE_ROAD);
 +		_Track = AIRoad.ROADTYPE_ROAD;
  		Info ("using", CLString.RoadTrackType(_Track));
-diff -ruN openttd-original/AI-Trans-260626/utilities/const.nut openttd-work/AI-Trans-260626/utilities/const.nut
---- openttd-original/AI-Trans-260626/utilities/const.nut
-+++ openttd-work/AI-Trans-260626/utilities/const.nut
+diff --git a/utilities/const.nut b/utilities/const.nut
+--- a/utilities/const.nut
++++ b/utilities/const.nut
 @@ -26,7 +26,7 @@
  	RailStationDir = [AIRail.RAILTRACK_NE_SW, AIRail.RAILTRACK_NW_SE],
  	
  	/** AIRoad type list */
 -	 RoadTypeList = [AIRoad.ROADTYPE_ROAD, AIRoad.ROADTYPE_TRAM],
 +	 RoadTypeList = [AIRoad.ROADTYPE_ROAD],
-diff -ruN openttd-original/AI-Trans-260626/utilities/service.nut openttd-work/AI-Trans-260626/utilities/service.nut
---- openttd-original/AI-Trans-260626/utilities/service.nut
-+++ openttd-work/AI-Trans-260626/utilities/service.nut
+diff --git a/utilities/service.nut b/utilities/service.nut
+--- a/utilities/service.nut
++++ b/utilities/service.nut
 @@ -39,7 +39,7 @@
  		TaskManager.New(RoadConnector());
  		TaskManager.New(AirConnector());
