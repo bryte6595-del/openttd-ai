@@ -8,6 +8,7 @@ import select
 import shutil
 import subprocess
 import sys
+import termios
 import time
 
 LIBRARIES = {
@@ -64,6 +65,9 @@ def main():
     ensure_game_closed()
     command = executable() + ["-D", "-x"]
     master, slave = pty.openpty()
+    terminal_settings = termios.tcgetattr(slave)
+    terminal_settings[3] &= ~termios.ECHO
+    termios.tcsetattr(slave, termios.TCSANOW, terminal_settings)
     process = subprocess.Popen(
         command,
         stdin=slave,
