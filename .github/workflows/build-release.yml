@@ -18,7 +18,12 @@ jobs:
       - name: Set up build tools
         run: sudo apt-get update && sudo apt-get install -y patch tar curl
 
-      - name: Check installer syntax\n        run: |\n          bash -n install.sh\n          python3 -m py_compile scripts/install-ai-libraries.py\n\n      - name: Download pinned Trans AI source
+      - name: Check installer syntax
+        run: |
+          bash -n install.sh
+          python3 -m py_compile scripts/install-ai-libraries.py
+
+      - name: Download pinned Trans AI source
         env:
           UPSTREAM_COMMIT: fe134dd50a9e1a0500d0db995fafb00f6352fdff
         run: |
