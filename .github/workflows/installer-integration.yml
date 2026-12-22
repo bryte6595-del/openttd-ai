@@ -1,14 +1,10 @@
 name: Verify OpenTTD library installer
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Build and publish Transport Empire"]
+    types: [completed]
     branches: [main]
-    paths:
-      - install.sh
-      - scripts/install-ai-libraries.py
-      - scripts/smoke-test-ai.py
-      - tests/test_install_ai_libraries.py
-      - .github/workflows/installer-integration.yml
   workflow_dispatch:
 
 permissions:
@@ -20,6 +16,8 @@ jobs:
     steps:
       - name: Check out Transport Empire
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Install OpenTTD
         run: |
@@ -32,7 +30,8 @@ jobs:
       - name: Run the exact one-command installation path
         run: |
           set -o pipefail
-          curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
+          export TRANSPORT_EMPIRE_REF="${{ github.event.workflow_run.head_sha || github.sha }}"
+          curl -fsSL "https://raw.githubusercontent.com/bryte6595-del/openttd-ai/$TRANSPORT_EMPIRE_REF/install.sh" | bash
 
       - name: Start Transport Empire in OpenTTD 13.4
         run: python3 scripts/smoke-test-ai.py
