@@ -14,9 +14,9 @@ FAKE_OPENTTD = r'''#!/usr/bin/env python3
 import sys
 
 libraries = {
-    "101": ("AILib Common", "434c4346"),
-    "102": ("AILib List", "434c414c"),
-    "103": ("AILib.String", "434c5346"),
+    "101": ("AILibCommon", "46434c43"),
+    "102": ("AILibList", "4c414c43"),
+    "103": ("AILib.String", "46534c43"),
 }
 selected = []
 
@@ -40,8 +40,8 @@ for raw in sys.stdin:
             print(f"Completed download of {cid}.", flush=True)
     elif command == "list_ai_libs":
         print("List of AI libraries:", flush=True)
-        print("AILib Common (v2): simulated", flush=True)
-        print("AILib List (v3): simulated", flush=True)
+        print("AILibCommon (v2): simulated", flush=True)
+        print("AILibList (v3): simulated", flush=True)
         print("AILib.String (v2): simulated", flush=True)
     elif command.startswith("echo "):
         print(command[5:], flush=True)
