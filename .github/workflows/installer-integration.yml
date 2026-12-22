@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   install:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out Transport Empire
         uses: actions/checkout@v4
@@ -23,6 +23,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y openttd
+
+      - name: Verify the target OpenTTD version
+        run: openttd --version | tee /tmp/openttd-version && grep -F '13.4' /tmp/openttd-version
 
       - name: Download and verify the real BaNaNaS AI libraries
         run: python3 scripts/install-ai-libraries.py
