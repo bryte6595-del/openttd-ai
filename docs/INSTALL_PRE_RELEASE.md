@@ -2,6 +2,18 @@
 
 This guide is for the local pre-release ZIP, not a BaNaNaS release.
 
+## Recommended Linux installation
+
+With OpenTTD installed and fully closed, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
+```
+
+This installs Transport Empire and automatically downloads its required AI libraries through OpenTTD. The installer uses a temporary dedicated-server session and verifies the libraries are marked Installed. It does not save changes to your game configuration.
+
+## Manual ZIP installation
+
 ## Linux (including Linux Mint)
 
 1. Close OpenTTD.
@@ -11,7 +23,7 @@ This guide is for the local pre-release ZIP, not a BaNaNaS release.
    - On older/non-XDG builds, it may be `~/.openttd`
 4. Confirm that the resulting path is `<OpenTTD user data directory>/ai/Transport-Empire-300102.tar`.
 5. Do not extract the inner `.tar` file. OpenTTD reads AI packages directly from TAR archives.
-6. Start OpenTTD and open **AI Settings** → **Check Online Content**. Find and install these three libraries:
+6. If using the manual ZIP route, start OpenTTD and open **AI Settings** → **Check Online Content**. Find and install these three libraries:
    - AILib Common 2
    - AILib List 3
    - AILib.String 2
