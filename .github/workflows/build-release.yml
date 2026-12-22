@@ -21,7 +21,7 @@ jobs:
       - name: Check installer syntax
         run: |
           bash -n install.sh
-          python3 -m py_compile scripts/install-ai-libraries.py tests/test_install_ai_libraries.py
+          python3 -m py_compile scripts/install-ai-libraries.py scripts/smoke-test-ai.py tests/test_install_ai_libraries.py
           python3 tests/test_install_ai_libraries.py
 
       - name: Download pinned Trans AI source
