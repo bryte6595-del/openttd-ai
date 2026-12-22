@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
     paths:
+      - install.sh
       - scripts/install-ai-libraries.py
+      - scripts/smoke-test-ai.py
       - tests/test_install_ai_libraries.py
       - .github/workflows/installer-integration.yml
   workflow_dispatch:
@@ -27,5 +29,8 @@ jobs:
       - name: Verify the target OpenTTD version
         run: openttd --version | tee /tmp/openttd-version && grep -F '13.4' /tmp/openttd-version
 
-      - name: Download and verify the real BaNaNaS AI libraries
-        run: python3 scripts/install-ai-libraries.py
+      - name: Run the complete one-command installer
+        run: bash install.sh
+
+      - name: Start Transport Empire in OpenTTD 13.4
+        run: python3 scripts/smoke-test-ai.py
