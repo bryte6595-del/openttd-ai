@@ -162,6 +162,20 @@ def main():
                     buffer += os.read(master, 65536).decode("utf-8", "replace")
 
         send("rescan_ai")
+        send("list_ai_libs")
+        send("echo __TRANSPORT_EMPIRE_LIBRARIES_END__")
+        library_log = read_until(
+            "__TRANSPORT_EMPIRE_LIBRARIES_END__", 30, "verifying installed AI libraries"
+        )
+        missing_after_scan = [
+            name for name in ("AILib Common", "AILib List", "AILib.String")
+            if name not in library_log
+        ]
+        if missing_after_scan:
+            raise RuntimeError(
+                "OpenTTD downloaded the content but did not register: "
+                + ", ".join(missing_after_scan)
+            )
         send("quit")
         try:
             process.wait(timeout=15)
