@@ -25,20 +25,22 @@ else
   DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openttd"
 fi
 
-printf 'Finding the newest Transport Empire release on GitHub...\n'
-release_json="$(curl --fail --silent --show-error --location \
-  -H 'Accept: application/vnd.github+json' \
-  "https://api.github.com/repos/$REPO/releases?per_page=100")"
+REF="${TRANSPORT_EMPIRE_REF:-main}"
+if [[ "$REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
+  TAG="build-${REF:0:12}"
+  asset_url="https://github.com/$REPO/releases/download/$TAG/$ASSET"
+  checksum_url="https://github.com/$REPO/releases/download/$TAG/$CHECKSUM_ASSET"
+else
+  printf 'Finding the newest Transport Empire release on GitHub...\n'
+  release_json="$(curl --fail --silent --show-error --location \
+    -H 'Accept: application/vnd.github+json' \
+    "https://api.github.com/repos/$REPO/releases?per_page=100")"
 
-asset_info="$(python3 -c '
+  asset_info="$(python3 -c '
 import json, sys
 releases = json.load(sys.stdin)
-ref = __import__("os").environ.get("TRANSPORT_EMPIRE_REF", "main")
-expected_tag = "build-" + ref[:12] if len(ref) == 40 and all(ch in "0123456789abcdefABCDEF" for ch in ref) else None
 candidates = []
 for release in releases:
-    if expected_tag and release.get("tag_name") != expected_tag:
-        continue
     assets = {asset.get("name"): asset for asset in release.get("assets", [])}
     package = assets.get("Transport-Empire-300102.tar")
     checksum = assets.get("Transport-Empire-300102.tar.sha256")
@@ -48,9 +50,10 @@ for release in releases:
 if not candidates:
     raise SystemExit("No complete packaged release is published yet.")
 _, package_url, checksum_url = max(candidates, key=lambda item: item[0])
-print(package_url + "\t" + checksum_url)
+print(package_url + "\\t" + checksum_url)
 ' <<<"$release_json")"
-IFS=$'\t' read -r asset_url checksum_url <<<"$asset_info"
+  IFS=$'\t' read -r asset_url checksum_url <<<"$asset_info"
+fi
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
