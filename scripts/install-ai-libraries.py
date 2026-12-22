@@ -132,19 +132,22 @@ def main():
 
         print("Downloading required libraries and any missing dependencies...")
         send("content download")
-        download_log = read_until(
+        download_prefix = read_until(
             "Downloading ", 30, "starting the library download"
         )
-        count_match = re.search(r"Downloading (\d+) file\(s\)", download_log)
-        if not count_match:
-            # The marker itself is split out of the buffer; recover the line prefix.
-            count_match = re.search(r"Downloading (\d+) file\(s\)", download_log)
+        download_detail = read_until(
+            " file(s)", 30, "reading the download queue"
+        )
+        download_log = download_prefix + "Downloading " + download_detail + " file(s)"
+        count_match = re.search(r"Downloading (\\d+) file\\(s\\)", download_log)
         if not count_match:
             raise RuntimeError("OpenTTD did not report a download count.")
         expected = int(count_match.group(1))
 
         if expected:
-            completed = len(re.findall(r"Completed download of ", download_log))
+            completed = len(
+                re.findall(r"Completed download of ", ANSI.sub("", buffer))
+            )
             deadline = time.monotonic() + 300
             while completed < expected:
                 remaining = deadline - time.monotonic()
