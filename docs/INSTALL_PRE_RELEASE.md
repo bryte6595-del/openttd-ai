@@ -43,6 +43,6 @@ If OpenTTD was already running after you copied the package, open the in-game co
 
 ## Important test limitation
 
-This package is an early local pre-release. It has passed source-level and archive-layout checks, but it has not been run in OpenTTD 13.4. It is not published on BaNaNaS. For the intended compatibility test, use OpenTTD 13.4 rather than assuming that success on a newer game version proves compatibility.
+This is an early pre-release and is not published on BaNaNaS. The automatic dependency installer has been tested against OpenTTD 13.4, but Transport Empire itself has not yet been launched in a 13.4 game. The AI's gameplay compatibility remains unverified.
 
 If the AI fails to appear or start, capture the AI Debug log. Do not delete or overwrite your existing OpenTTD files to troubleshoot this pre-release.
