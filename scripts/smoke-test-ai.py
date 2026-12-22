@@ -108,12 +108,21 @@ def main():
         check_errors(map_log)
         time.sleep(10)
 
-        send("list_dirs")
-        send("echo __TRANSPORT_EMPIRE_DIRS_END__")
-        dirs_log = read_until(
-            "__TRANSPORT_EMPIRE_DIRS_END__", 30, "reading OpenTTD data directories"
+        send("list_dirs ai")
+        send("echo __TRANSPORT_EMPIRE_AI_DIRS_END__")
+        ai_dirs = read_until(
+            "__TRANSPORT_EMPIRE_AI_DIRS_END__", 30, "reading OpenTTD AI directories"
         )
-        print("OpenTTD directory report:\\n" + dirs_log, flush=True)
+        send("list_dirs ailib")
+        send("echo __TRANSPORT_EMPIRE_AILIB_DIRS_END__")
+        ailib_dirs = read_until(
+            "__TRANSPORT_EMPIRE_AILIB_DIRS_END__", 30, "reading OpenTTD AI library directories"
+        )
+        print("OpenTTD AI directories:\\n" + ai_dirs, flush=True)
+        print("OpenTTD AI library directories:\\n" + ailib_dirs, flush=True)
+        expected_data = os.environ.get("XDG_DATA_HOME", os.path.join(os.path.expanduser("~"), ".local", "share"))
+        expected_archive = os.path.join(expected_data, "openttd", "ai", "Transport-Empire-300102.tar")
+        print("Installer package path exists: " + str(os.path.isfile(expected_archive)), flush=True)
 
         send("rescan_ai")
         send("list_ai")
