@@ -50,9 +50,10 @@ jobs:
           ! grep -Fq 'TaskManager.New(RailFirstConnector())' upstream/utilities/service.nut
           mkdir package
           cp -a upstream/. package/
-          tar -cf Transport-Empire-300102.tar -C package .
-          tar -tf Transport-Empire-300102.tar | grep -Eq '^\./?info.nut$'
-          tar -tf Transport-Empire-300102.tar | grep -Eq '^\./?main.nut$'
+          tar --transform='s|^\\./||' -cf Transport-Empire-300102.tar -C package .
+          tar -tf Transport-Empire-300102.tar > package.list
+          grep -Fxq 'info.nut' package.list
+          grep -Fxq 'main.nut' package.list
           sha256sum Transport-Empire-300102.tar > Transport-Empire-300102.tar.sha256
 
       - name: Publish GitHub release
