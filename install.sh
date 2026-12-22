@@ -13,14 +13,19 @@ done
 
 if [[ -n "${OPENTTD_DATA_DIR:-}" ]]; then
   DATA_DIR="$OPENTTD_DATA_DIR"
-elif [[ -d "$HOME/.var/app/org.openttd.OpenTTD/data/openttd" ]]; then
+elif command -v openttd >/dev/null 2>&1; then
+  if [[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/openttd" ]]; then
+    DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openttd"
+  elif [[ -d "$HOME/.openttd" ]]; then
+    DATA_DIR="$HOME/.openttd"
+  else
+    DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openttd"
+  fi
+elif command -v flatpak >/dev/null 2>&1 && flatpak info org.openttd.OpenTTD >/dev/null 2>&1; then
   DATA_DIR="$HOME/.var/app/org.openttd.OpenTTD/data/openttd"
-elif [[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/openttd" ]]; then
-  DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openttd"
-elif [[ -d "$HOME/.openttd" ]]; then
-  DATA_DIR="$HOME/.openttd"
 else
-  DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openttd"
+  printf 'OpenTTD was not found. Install OpenTTD first, then rerun this installer.\n' >&2
+  exit 1
 fi
 
 printf 'Finding the latest Transport Empire build on GitHub...\n'
@@ -58,9 +63,12 @@ tar -tf "$archive" | grep -Eq '^\./?main.nut$' || {
 mkdir -p "$DATA_DIR/ai"
 install -m 0644 "$archive" "$DATA_DIR/ai/$ASSET"
 
-printf '\nTransport Empire installed successfully.\n'
-printf 'Location: %s/ai/%s\n' "$DATA_DIR" "$ASSET"
-printf '\nOne-time dependency setup (if not already installed):\n'
-printf 'Open OpenTTD > AI Settings > Check Online Content, then install:\n'
-printf '  - AILib Common 2\n  - AILib List 3\n  - AILib.String 2\n'
-printf '\nRestart OpenTTD, select Transport Empire in an AI slot, and start a new game.\n'
+printf '\nInstalling Transport Empire's required AI libraries...\n'
+curl --fail --silent --show-error --location --retry 3 \
+  "https://raw.githubusercontent.com/$REPO/main/scripts/install-ai-libraries.py" \
+  --output "$tmp_dir/install-ai-libraries.py"
+python3 "$tmp_dir/install-ai-libraries.py"
+
+printf '\nTransport Empire and its required libraries are installed.\n'
+printf 'AI package: %s/ai/%s\n' "$DATA_DIR" "$ASSET"
+printf '\nRestart OpenTTD and select Transport Empire in an AI slot.\n'
