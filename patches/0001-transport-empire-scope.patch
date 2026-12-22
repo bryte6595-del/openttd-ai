@@ -61,17 +61,6 @@ diff -ruN openttd-original/AI-Trans-260626/info.nut openttd-work/AI-Trans-260626
  				flags = AICONFIG_BOOLEAN + AICONFIG_INGAME
  			});
  		}
-diff -ruN openttd-original/AI-Trans-260626/main.nut openttd-work/AI-Trans-260626/main.nut
---- openttd-original/AI-Trans-260626/main.nut
-+++ openttd-work/AI-Trans-260626/main.nut
-@@ -2,6 +2,7 @@
-  *  This file is part of Trans AI
-  *
-  *  Copyright 2009-2018 fanio zilla <fanio.zilla@gmail.com>
-+ *  Copyright 2026 Transport Empire contributors
-  *
-  *  @see license.txt
-  */
 diff -ruN openttd-original/AI-Trans-260626/manager/roadconnector.nut openttd-work/AI-Trans-260626/manager/roadconnector.nut
 --- openttd-original/AI-Trans-260626/manager/roadconnector.nut
 +++ openttd-work/AI-Trans-260626/manager/roadconnector.nut
