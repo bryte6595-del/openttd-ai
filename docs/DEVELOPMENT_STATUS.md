@@ -81,3 +81,17 @@ BaNaNaS publication remains blocked pending resolution of the original Trans AI 
 ## Licensing
 
 Retain the upstream Trans AI GPL-2.0 license and original copyright notices in all derived source and packages. Do not represent the derivative as authorized for BaNaNaS publication until the required permission is established.
+
+## GitHub distribution and automated packaging
+
+Added:
+- `.github/workflows/build-release.yml`: downloads the pinned upstream source commit, applies the committed scope patch, performs package-level checks, creates the AI TAR, calculates SHA-256, and publishes a GitHub pre-release asset.
+- `install.sh`: Linux installer that finds the latest published GitHub build, validates the archive contains `info.nut` and `main.nut` at its root, and installs it into the detected OpenTTD user data directory.
+
+The installer command is:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
+```
+
+The first GitHub Actions run has to complete successfully before a downloadable release asset exists. The installer does not silently claim to install the three external AILib packages; if they are absent, install them once through OpenTTD's **Check Online Content** screen. The GitHub workflow and installer have been committed, but their first live run and a full install on the user's machine are not yet verified.
