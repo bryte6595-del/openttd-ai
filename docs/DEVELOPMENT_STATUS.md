@@ -31,31 +31,37 @@ Changes:
 1. Set the AI API compatibility declaration to 13 for the OpenTTD 13.x target.
 2. Rename the AI to Transport Empire and increment its version.
 3. Default rail construction to disabled and stop scheduling the rail connector.
-4. Force the road connector to use standard roads, never tram tracks.
+4. Force the road connector to use standard roads, never tram tracks, including after a saved state.
 5. Restrict road cargo selection to passenger-class cargo, making road services bus-only while retaining the existing freight setting for aircraft and ships.
 6. Remove tram from the road-type candidate list.
 7. Preserve the upstream copyright line and add a separate 2026 Transport Empire contributors notice.
 
 ## Checks actually run
 
-- The source patch was applied in a dry-run against a clean extraction of the recovered archive: passed.
+- Patch dry-run against a clean extraction of the recovered archive: passed.
 - Six targeted static scope checks: passed.
-- These checks confirm the intended source-level restrictions and API declaration only. They do not prove Squirrel compilation or gameplay behavior.
+- Delimiter scan across all 51 Squirrel files: passed.
+- Searched the source for the API 14 additions listed in the OpenTTD API changelog; none of the listed API 14-only symbols were found.
+- Official API changelog confirms API 13 is the major API version for OpenTTD 13.x; API 14 adds separate newer functions and changes AI setting defaults. The source still uses the API 13 setting fields.
 
-OpenTTD 13.4 runtime testing has not yet been performed. A Squirrel compiler and OpenTTD 13.4 executable are not available in the current build environment.
+These are source-level checks only. They do not prove Squirrel compilation or gameplay behavior.
+
+## Work-in-progress source snapshot
+
+A source snapshot named `Transport-Empire-source-wip.zip` was generated from the recovered source plus the scope patch. It is not an installable AI package. The repository currently stores the patch and project records, not the complete source tree.
 
 ## Not yet completed
 
-- The full modified source tree has not yet been committed to GitHub; the repository currently holds the project documentation and the first patch.
-- A complete build/package has not been produced.
-- The AILib dependencies still need to be sourced, version-checked, and included or documented for installation.
+- A Squirrel compiler and OpenTTD 13.4 executable are not available in the current build environment.
+- A complete installable AI package has not been produced.
+- The three AILib dependencies still need to be sourced, version-checked, and bundled or documented.
 - Bus, aircraft, and ship routes have not been runtime-tested.
 - Economic behavior, vehicle replacement, save/load behavior, and long-game stability remain to be tested.
 
 ## Next implementation sequence
 
-1. Apply the patch to the recovered source and audit every call site affected by the API 13 target.
-2. Resolve and bundle/document the three AILib dependencies.
+1. Resolve and bundle/document the three AILib dependencies.
+2. Audit API 13 compatibility and runtime assumptions across all 51 source files.
 3. Build a clean installable AI package.
 4. Run OpenTTD 13.4 and verify startup, then test bus, aircraft, and ship routes on maps suited to each mode.
 5. Fix observed failures, repeat tests, and publish only after a clean run.
