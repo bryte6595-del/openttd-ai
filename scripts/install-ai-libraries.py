@@ -25,6 +25,11 @@ def executable():
     override = os.environ.get("OPENTTD_BIN")
     if override:
         return [override]
+    if os.environ.get("OPENTTD_FLATPAK") == "1":
+        flatpak = shutil.which("flatpak")
+        if flatpak:
+            return [flatpak, "run", "org.openttd.OpenTTD"]
+        raise RuntimeError("Flatpak was selected, but the flatpak command was not found.")
     native = shutil.which("openttd")
     if native:
         return [native]
