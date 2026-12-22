@@ -139,7 +139,7 @@ def main():
             " file(s)", 30, "reading the download queue"
         )
         download_log = download_prefix + "Downloading " + download_detail + " file(s)"
-        count_match = re.search(r"Downloading (\\d+) file\\(s\\)", download_log)
+        count_match = re.search(r"Downloading (\d+) file\(s\)", download_log)
         if not count_match:
             raise RuntimeError("OpenTTD did not report a download count.")
         expected = int(count_match.group(1))
