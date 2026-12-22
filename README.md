@@ -4,7 +4,7 @@ A derived AI project based on Trans AI, targeting OpenTTD 13.4.
 
 ## Current status
 
-A first scope patch and a structurally corrected local pre-release installer have been produced. Static source checks and package-layout checks have passed. **The AI has not yet been launched or tested in OpenTTD 13.4**, so gameplay functionality is not yet verified.
+A first scope patch and automated Linux installer are in place. Static source checks and package-layout checks pass, and the installer has passed a real BaNaNaS dependency-download test using OpenTTD on Ubuntu. **Transport Empire itself has not yet been launched or tested in OpenTTD 13.4**, so gameplay functionality is not yet verified.
 
 - [Development status](docs/DEVELOPMENT_STATUS.md)
 - [Pre-release installation guide](docs/INSTALL_PRE_RELEASE.md)
@@ -21,15 +21,15 @@ Rail, tram, and road freight/truck operation are excluded from the target design
 
 ## Install on Linux
 
-Once the first automated GitHub release has completed, install with one command:
+Install with one command:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
 ```
 
-The installer checks and installs the packaged AI, then launches a temporary OpenTTD dedicated-server session to fetch AILib Common 2, AILib List 3, AILib.String 2, and any missing transitive libraries from the official online content service. It verifies that OpenTTD can see the libraries before finishing. OpenTTD must already be installed and closed while the installer runs.
+The installer checks and installs the packaged AI, then launches a temporary OpenTTD dedicated-server session to fetch AILib Common 2, AILib List 3, AILib.String 2, and any missing transitive libraries from the official online content service. It verifies that OpenTTD marks all three libraries as Installed before finishing. OpenTTD must already be installed and closed while the installer runs.
 
-The package is currently distributed as a GitHub pre-release, not through BaNaNaS. The first Actions build must finish successfully before the command can download a release asset.
+The AI package is currently distributed as a GitHub pre-release, not through BaNaNaS. The installer downloads the latest published pre-release automatically.
 
 ## Pre-release package
 
