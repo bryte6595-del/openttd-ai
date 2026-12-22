@@ -34,8 +34,12 @@ release_json="$(curl --fail --silent --show-error --location \
 asset_info="$(python3 -c '
 import json, sys
 releases = json.load(sys.stdin)
+ref = __import__("os").environ.get("TRANSPORT_EMPIRE_REF", "main")
+expected_tag = "build-" + ref[:12] if len(ref) == 40 and all(ch in "0123456789abcdefABCDEF" for ch in ref) else None
 candidates = []
 for release in releases:
+    if expected_tag and release.get("tag_name") != expected_tag:
+        continue
     assets = {asset.get("name"): asset for asset in release.get("assets", [])}
     package = assets.get("Transport-Empire-300102.tar")
     checksum = assets.get("Transport-Empire-300102.tar.sha256")
@@ -86,8 +90,9 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-}")" 2>/dev/null && pwd -P 
 LIBRARY_INSTALLER="$SCRIPT_DIR/scripts/install-ai-libraries.py"
 if [[ ! -f "$LIBRARY_INSTALLER" ]]; then
   LIBRARY_INSTALLER="$tmp_dir/install-ai-libraries.py"
+  REF="${TRANSPORT_EMPIRE_REF:-main}"
   curl --fail --silent --show-error --location --retry 3 \
-    "https://raw.githubusercontent.com/$REPO/main/scripts/install-ai-libraries.py" \
+    "https://raw.githubusercontent.com/$REPO/$REF/scripts/install-ai-libraries.py" \
     --output "$LIBRARY_INSTALLER"
 fi
 
