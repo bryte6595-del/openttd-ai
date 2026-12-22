@@ -3,8 +3,9 @@ set -Eeuo pipefail
 
 REPO="bryte6595-del/openttd-ai"
 ASSET="Transport-Empire-300102.tar"
+CHECKSUM_ASSET="$ASSET.sha256"
 
-for command in curl python3 tar install; do
+for command in curl python3 tar install sha256sum grep; do
   if ! command -v "$command" >/dev/null 2>&1; then
     printf 'Missing required command: %s\n' "$command" >&2
     exit 1
@@ -13,7 +14,9 @@ done
 
 if [[ -n "${OPENTTD_DATA_DIR:-}" ]]; then
   DATA_DIR="$OPENTTD_DATA_DIR"
-elif [[ -d "$HOME/.var/app/org.openttd.OpenTTD/data/openttd" ]]; then
+elif [[ -d "$HOME/.var/app/org.openttd.OpenTTD/data/openttd" ]] \
+     && command -v flatpak >/dev/null 2>&1 \
+     && flatpak info org.openttd.OpenTTD >/dev/null 2>&1; then
   DATA_DIR="$HOME/.var/app/org.openttd.OpenTTD/data/openttd"
 elif [[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/openttd" ]]; then
   DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openttd"
@@ -23,34 +26,53 @@ else
   DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openttd"
 fi
 
-printf 'Finding the latest Transport Empire build on GitHub...\n'
+printf 'Finding the newest Transport Empire release on GitHub...\n'
 release_json="$(curl --fail --silent --show-error --location \
   -H 'Accept: application/vnd.github+json' \
-  "https://api.github.com/repos/$REPO/releases?per_page=20")"
+  "https://api.github.com/repos/$REPO/releases?per_page=100")"
 
-asset_url="$(python3 -c '
+asset_info="$(python3 -c '
 import json, sys
 releases = json.load(sys.stdin)
+candidates = []
 for release in releases:
-    for asset in release.get("assets", []):
-        if asset.get("name") == "Transport-Empire-300102.tar":
-            print(asset["browser_download_url"])
-            raise SystemExit(0)
-raise SystemExit("No packaged build is published yet. Check the GitHub Actions build first.")
+    assets = {asset.get("name"): asset for asset in release.get("assets", [])}
+    package = assets.get("Transport-Empire-300102.tar")
+    checksum = assets.get("Transport-Empire-300102.tar.sha256")
+    if package and checksum:
+        published = release.get("published_at") or release.get("created_at") or ""
+        candidates.append((published, package["browser_download_url"], checksum["browser_download_url"]))
+if not candidates:
+    raise SystemExit("No complete packaged release is published yet.")
+_, package_url, checksum_url = max(candidates, key=lambda item: item[0])
+print(package_url + "\t" + checksum_url)
 ' <<<"$release_json")"
+IFS=$'\t' read -r asset_url checksum_url <<<"$asset_info"
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 archive="$tmp_dir/$ASSET"
+checksum_file="$tmp_dir/$CHECKSUM_ASSET"
+archive_list="$tmp_dir/archive.list"
 
-printf 'Downloading package...\n'
+printf 'Downloading the latest package and its checksum...\n'
 curl --fail --silent --show-error --location --retry 3 "$asset_url" --output "$archive"
+curl --fail --silent --show-error --location --retry 3 "$checksum_url" --output "$checksum_file"
 
-tar -tf "$archive" | grep -Eq '^\./?info.nut$' || {
+printf 'Verifying package integrity...\n'
+(
+  cd "$tmp_dir"
+  sha256sum --check "$CHECKSUM_ASSET"
+)
+
+# Write the full listing to a file before searching. With pipefail, grep -q
+# can close tar's output early and make a valid archive look corrupt.
+tar -tf "$archive" > "$archive_list"
+grep -Eq '^\./?info.nut$' "$archive_list" || {
   printf 'Downloaded package is invalid: info.nut is missing at the archive root.\n' >&2
   exit 1
 }
-tar -tf "$archive" | grep -Eq '^\./?main.nut$' || {
+grep -Eq '^\./?main.nut$' "$archive_list" || {
   printf 'Downloaded package is invalid: main.nut is missing at the archive root.\n' >&2
   exit 1
 }
@@ -69,9 +91,7 @@ if [[ ! -f "$LIBRARY_INSTALLER" ]]; then
     --output "$LIBRARY_INSTALLER"
 fi
 
-if [[ "$DATA_DIR" == "$HOME/.var/app/org.openttd.OpenTTD/data/openttd" ]] \
-   && command -v flatpak >/dev/null 2>&1 \
-   && flatpak info org.openttd.OpenTTD >/dev/null 2>&1; then
+if [[ "$DATA_DIR" == "$HOME/.var/app/org.openttd.OpenTTD/data/openttd" ]]; then
   OPENTTD_FLATPAK=1 python3 "$LIBRARY_INSTALLER"
 else
   python3 "$LIBRARY_INSTALLER"
