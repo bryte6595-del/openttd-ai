@@ -82,7 +82,7 @@ install -m 0644 "$archive" "$DATA_DIR/ai/$ASSET"
 
 # A piped install (curl | bash) has no local helper file, so fetch the
 # matching helper from this repository. A checked-out clone uses its own copy.
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P || true)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-}")" 2>/dev/null && pwd -P || true)"
 LIBRARY_INSTALLER="$SCRIPT_DIR/scripts/install-ai-libraries.py"
 if [[ ! -f "$LIBRARY_INSTALLER" ]]; then
   LIBRARY_INSTALLER="$tmp_dir/install-ai-libraries.py"
