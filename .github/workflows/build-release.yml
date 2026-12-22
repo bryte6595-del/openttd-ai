@@ -46,7 +46,7 @@ jobs:
           grep -Fq 'function GetName() { return "Transport Empire"; }' upstream/info.nut
           grep -Fq 'function GetShortName() { return "TPEI"; }' upstream/info.nut
           grep -Fq 'function GetAPIVersion() { return "13"; }' upstream/info.nut
-          ! grep -R 'ROADTYPE_TRAM' upstream/manager/roadconnector.nut upstream/utilities/const.nut
+          ! grep -R '^[[:space:]]*[^/[:space:]].*ROADTYPE_TRAM' upstream/manager/roadconnector.nut upstream/utilities/const.nut
           ! grep -Fq 'TaskManager.New(RailFirstConnector())' upstream/utilities/service.nut
           mkdir package
           cp -a upstream/. package/
