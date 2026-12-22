@@ -134,7 +134,10 @@ def main():
         missing = [name for uid, name in LIBRARIES.items() if uid not in found]
         if missing:
             raise RuntimeError(
-                "The online catalogue did not contain: " + ", ".join(missing)
+                "The online catalogue did not contain: "
+                + ", ".join(missing)
+                + "; console response was: "
+                + repr(state_log[:1200])
             )
 
         for uid in LIBRARIES:
