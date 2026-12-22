@@ -27,7 +27,7 @@ Once the first automated GitHub release has completed, install with one command:
 curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
 ```
 
-The installer downloads the latest packaged build and places it in the OpenTTD AI directory. The three required libraries still need a one-time install through **OpenTTD → AI Settings → Check Online Content** if they are not already present. The installer checks the downloaded TAR before installing it.
+The installer checks and installs the packaged AI, then launches a temporary OpenTTD dedicated-server session to fetch AILib Common 2, AILib List 3, AILib.String 2, and any missing transitive libraries from the official online content service. It verifies that OpenTTD can see the libraries before finishing. OpenTTD must already be installed and closed while the installer runs.
 
 The package is currently distributed as a GitHub pre-release, not through BaNaNaS. The first Actions build must finish successfully before the command can download a release asset.
 
