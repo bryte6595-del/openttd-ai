@@ -15,7 +15,7 @@ LIBRARIES = {
     "434c414c": "AILib List 3",
     "434c5346": "AILib.String 2",
 }
-ANSI = re.compile(r"\x1b\\[[0-?]*[ -/]*[@-~]")
+ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 ROW = re.compile(r"^\s*(\d+),\s*AI library,\s*([^,]+),\s*([^,]+),\s*([0-9a-fA-F]{8}),")
 
 
@@ -145,11 +145,13 @@ def main():
         expected = int(count_match.group(1))
 
         if expected:
-            completed = len(
-                re.findall(r"Completed download of ", ANSI.sub("", buffer))
-            )
             deadline = time.monotonic() + 300
-            while completed < expected:
+            while True:
+                completed = len(
+                    re.findall(r"Completed download of ", ANSI.sub("", buffer))
+                )
+                if completed >= expected:
+                    break
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise RuntimeError(
@@ -157,11 +159,8 @@ def main():
                     )
                 ready, _, _ = select.select([master], [], [], min(1.0, remaining))
                 if ready:
-                    chunk = os.read(master, 65536).decode("utf-8", "replace")
-                    buffer += chunk
-                    completed += len(
-                        re.findall(r"Completed download of ", ANSI.sub("", chunk))
-                    )
+                    buffer += os.read(master, 65536).decode("utf-8", "replace")
+
         send("rescan_ai")
         send("quit")
         try:
