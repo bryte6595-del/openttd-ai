@@ -22,7 +22,7 @@ selected = []
 
 for raw in sys.stdin:
     command = raw.strip()
-    if command == "content update":
+    if command == "content update ailib":
         print("Content server connection established.", flush=True)
         print("Content server connection closed.", flush=True)
     elif command == "content state":
