@@ -47,7 +47,7 @@ Changes:
 - Inspected the generated installer TAR: `info.nut` and `main.nut` are at the archive root, all 52 AI files are present, and the earlier extra-directory-level packaging defect is fixed.
 - Confirmed the installer ZIP contains `INSTALL.txt` and `ai/Transport-Empire-300102.tar`.
 - Simulated the dedicated-server console workflow in CI: catalogue update, library selection, dependency download, and installed-state verification passed.
-- Ran a real integration test on a clean Ubuntu runner with OpenTTD installed. OpenTTD fetched AILibCommon 2, AILibList 3, and AILib.String 2 from BaNaNaS and reported all three as Installed.
+- Ran a real integration test on Ubuntu 24.04 with the exact OpenTTD 13.4 package (13.4-1build3). OpenTTD fetched AILibCommon 2, AILibList 3, and AILib.String 2 from BaNaNaS and reported all three as Installed.
 
 The real integration test verifies dependency downloads and installed state. None of these checks prove Transport Empire gameplay behavior.
 
@@ -62,7 +62,7 @@ This is a structurally corrected local pre-release package. It is not published 
 
 OpenTTD's script environment uses Squirrel 2.2.5 and interprets AI scripts directly; a separately compiled AI binary is not a release requirement. A newer Squirrel 3.x compiler would not be a reliable substitute for the target runtime.
 
-The GitHub integration runner has tested the dependency installer against the Ubuntu-packaged OpenTTD runtime. This verifies the automated BaNaNaS download path, but it is not a gameplay test and does not replace a test on the target OpenTTD 13.4 version or on the user's Linux Mint installation.
+The GitHub integration runner has tested the dependency installer against OpenTTD 13.4 itself. This verifies the automated BaNaNaS download path on the exact target version, but it is not a gameplay test and does not replace a full install on the user's Linux Mint system.
 
 Not yet tested:
 - Transport Empire startup in OpenTTD 13.4.
