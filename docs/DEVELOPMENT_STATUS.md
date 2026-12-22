@@ -1,78 +1,65 @@
 # Development status and recovery checkpoint
 
-Last reconstructed from the project conversation: 2026-12-21 (UTC).
+Last updated: 2026-12-22 (UTC).
 
 ## Project identity
 
-- Project name: Transport Empire / OpenTTD AI
-- Target game version: OpenTTD 13.4
+- Project: Transport Empire
+- Target: OpenTTD 13.4
 - Starting point: Trans AI
 - Repository: https://github.com/bryte6595-del/openttd-ai
-- Original uploaded archive mentioned in the conversation: `AI-Trans-260626.zip`
+- Recovered source archive: `AI-Trans-260626.zip`
 
-## What has actually been done
+## Recovered source
 
-The previous work session reported the following:
+The original archive was found in the user's Library and materialized for inspection.
 
-1. The uploaded Trans AI archive was inspected.
-2. The archive was reported to contain 51 Squirrel source files.
-3. The upstream source baseline was pinned to commit:
-   `fe134dd50a9e1a0500d0db995fafb00f6352fdff`
-4. The upstream project was identified as GPL-2.0.
-5. Its metadata was reported as declaring AI API 14 and dependencies:
-   - AILib Common 2
-   - AILib List 3
-   - AILib String 2
-6. Static/source review identified compatibility and scope work needed for an OpenTTD 13.4 target.
-7. The previous session reported shell/static checks and earlier v2/v7 package artifacts. Those artifacts and their exact contents have not been independently recovered or verified in this repository.
+- Archive size: 97,376 bytes.
+- Archive entries: 60 total, including 51 Squirrel source files.
+- Upstream license file is present and contains GNU GPL version 2.
+- Metadata originally declared AI API 14.
+- External runtime dependencies declared by the source:
+  - AILib Common 2
+  - AILib List 3
+  - AILib String 2
 
-These are records of prior analysis, not claims that the AI has been implemented or tested.
+## Implemented locally: first scope patch
 
-## Planned target behavior
+The first Transport Empire scope patch is recorded at `patches/0001-transport-empire-scope.patch`.
 
-The intended Transport Empire scope is:
+Changes:
+1. Set the AI API compatibility declaration to 13 for the OpenTTD 13.x target.
+2. Rename the AI to Transport Empire and increment its version.
+3. Default rail construction to disabled and stop scheduling the rail connector.
+4. Force the road connector to use standard roads, never tram tracks.
+5. Restrict road cargo selection to passenger-class cargo, making road services bus-only while retaining the existing freight setting for aircraft and ships.
+6. Remove tram from the road-type candidate list.
+7. Preserve the upstream copyright line and add a separate 2026 Transport Empire contributors notice.
 
-- Bus passenger transport.
-- Aircraft passenger transport.
-- Ship transport.
-- Exclude rail, tram, and truck/freight operation from the target AI.
+## Checks actually run
 
-The implementation review must also address API 14 to OpenTTD 13.4 compatibility, dependency availability/API compatibility, startup behavior, vehicle selection, route construction, and failure handling. The precise code changes must be derived from the actual source, not guessed from this checklist.
+- The source patch was applied in a dry-run against a clean extraction of the recovered archive: passed.
+- Six targeted static scope checks: passed.
+- These checks confirm the intended source-level restrictions and API declaration only. They do not prove Squirrel compilation or gameplay behavior.
 
-## Explicitly not completed / not verified
+OpenTTD 13.4 runtime testing has not yet been performed. A Squirrel compiler and OpenTTD 13.4 executable are not available in the current build environment.
 
-As of this checkpoint:
+## Not yet completed
 
-- The 51-file source archive is not stored in this repository.
-- No modified Trans AI source tree has been committed here.
-- The planned bus/aircraft/ship-only behavior has not been demonstrated in code.
-- No final installable AI package has been produced from the modified source in this work session.
-- No successful OpenTTD 13.4 runtime/gameplay test has been recorded.
-- Earlier v2/v7 packages are mentioned in the conversation, but their contents, provenance, and runtime behavior are not verified here.
+- The full modified source tree has not yet been committed to GitHub; the repository currently holds the project documentation and the first patch.
+- A complete build/package has not been produced.
+- The AILib dependencies still need to be sourced, version-checked, and included or documented for installation.
+- Bus, aircraft, and ship routes have not been runtime-tested.
+- Economic behavior, vehicle replacement, save/load behavior, and long-game stability remain to be tested.
 
-## Next work sequence
+## Next implementation sequence
 
-1. Recover and add the exact original `AI-Trans-260626.zip` (or its extracted source) to the working environment. Do not fabricate missing source files.
-2. Inspect all source files and preserve upstream copyright/license notices.
-3. Implement the API 13.4 compatibility changes and the intended bus/aircraft/ship scope.
-4. Run syntax/static checks and package validation; record exact commands and results.
-5. Build the installable AI package.
-6. Test loading and actual gameplay in OpenTTD 13.4, recording logs and observed behavior.
-7. Commit each verified implementation milestone and attach release artifacts only after successful validation.
+1. Apply the patch to the recovered source and audit every call site affected by the API 13 target.
+2. Resolve and bundle/document the three AILib dependencies.
+3. Build a clean installable AI package.
+4. Run OpenTTD 13.4 and verify startup, then test bus, aircraft, and ship routes on maps suited to each mode.
+5. Fix observed failures, repeat tests, and publish only after a clean run.
 
-## Source and licensing notes
+## Licensing
 
-The upstream baseline recorded in the previous session is Trans AI commit
-`fe134dd50a9e1a0500d0db995fafb00f6352fdff`. The previous session identified the upstream license as GPL-2.0. Confirm the upstream repository's license file and retain all required notices when the source is recovered and modified. This checkpoint document does not replace the upstream license text.
-
-## Evidence standard
-
-Use these labels in future progress updates:
-
-- **Inspected**: source or metadata was read.
-- **Implemented**: code changes exist in a committed source tree.
-- **Static-checked**: named checks ran and their outputs are recorded.
-- **Packaged**: an installable package was generated from the stated commit.
-- **Runtime-tested**: the AI was loaded and observed in the stated OpenTTD version.
-
-Never describe a planned, simulated, or static check as a successful gameplay test.
+Retain the upstream Trans AI GPL-2.0 license and original copyright notices in all derived source and packages.
