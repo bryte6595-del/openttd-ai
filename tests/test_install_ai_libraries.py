@@ -19,6 +19,7 @@ libraries = {
     "103": ("AILib.String", "46534c43"),
 }
 selected = []
+downloaded = False
 
 for raw in sys.stdin:
     command = raw.strip()
@@ -26,8 +27,9 @@ for raw in sys.stdin:
         print("Content server connection established.", flush=True)
         print("Content server connection closed.", flush=True)
     elif command == "content state":
+        state = "Installed" if downloaded else "Not selected"
         for cid, (name, uid) in libraries.items():
-            print(f"{cid}, AI library, Not selected, {name}, {uid}, 00000000000000000000000000000000", flush=True)
+            print(f"{cid}, AI library, {state}, {name}, {uid}, 00000000000000000000000000000000", flush=True)
     elif command.startswith("content select ") and command != "content select":
         selected.append(command.rsplit(" ", 1)[1])
     elif command == "content select":
@@ -35,6 +37,7 @@ for raw in sys.stdin:
             name, uid = libraries[cid]
             print(f"{cid}, AI library, Selected, {name}, {uid}, 00000000000000000000000000000000", flush=True)
     elif command == "content download":
+        downloaded = True
         print("Downloading 3 file(s) (300 bytes).", flush=True)
         for cid in selected:
             print(f"Completed download of {cid}.", flush=True)
