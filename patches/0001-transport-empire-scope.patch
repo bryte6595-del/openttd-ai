@@ -65,7 +65,7 @@ diff -ruN openttd-original/AI-Trans-260626/main.nut openttd-work/AI-Trans-260626
 --- openttd-original/AI-Trans-260626/main.nut
 +++ openttd-work/AI-Trans-260626/main.nut
 @@ -2,6 +2,7 @@
- 	This file is part of Trans AI
+  *  This file is part of Trans AI
   *
   *  Copyright 2009-2018 fanio zilla <fanio.zilla@gmail.com>
 + *  Copyright 2026 Transport Empire contributors
