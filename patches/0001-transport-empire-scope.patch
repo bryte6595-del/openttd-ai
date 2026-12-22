@@ -1,0 +1,122 @@
+diff -ruN openttd-original/AI-Trans-260626/base/connector.nut openttd-work/AI-Trans-260626/base/connector.nut
+--- openttd-original/AI-Trans-260626/base/connector.nut
++++ openttd-work/AI-Trans-260626/base/connector.nut
+@@ -128,7 +128,12 @@
+ 			self._Track = -1;
+ 			return;
+ 		}
+-		cargoes.Valuate(XCargo.MatchSetting);
++		// Road services are passenger buses only; freight road vehicles are out of scope.
++		if (self._V_Type == AIVehicle.VT_ROAD) {
++			cargoes.Valuate(XCargo.MatchPassenger);
++		} else {
++			cargoes.Valuate(XCargo.MatchSetting);
++		}
+ 		cargoes.KeepValue(1);
+ 		if (cargoes.IsEmpty()) {
+ 			self.Warn("could not select any cargo");
+diff -ruN openttd-original/AI-Trans-260626/ext/xcargo.nut openttd-work/AI-Trans-260626/ext/xcargo.nut
+--- openttd-original/AI-Trans-260626/ext/xcargo.nut
++++ openttd-work/AI-Trans-260626/ext/xcargo.nut
+@@ -127,6 +127,10 @@
+ 		return -1;
+ 	}
+ 
++	function MatchPassenger(cargo) {
++		return AICargo.HasCargoClass(cargo, AICargo.CC_PASSENGERS) && Setting.AllowPax;
++	}
++
+ 	function MatchSetting(cargo) {
+ 		local is_pax = AICargo.HasCargoClass(cargo, AICargo.CC_PASSENGERS);
+ 		if (is_pax && Setting.AllowPax) return true;
+diff -ruN openttd-original/AI-Trans-260626/info.nut openttd-work/AI-Trans-260626/info.nut
+--- openttd-original/AI-Trans-260626/info.nut
++++ openttd-work/AI-Trans-260626/info.nut
+@@ -9,11 +9,11 @@
+ class Trans19 extends AIInfo
+ {
+ 	function GetAuthor() { return "fanioz"; }
+-	function GetName() { return "Trans"; }
+-	function GetShortName() { return "FTAI"; }
+-	function GetDescription() { return "Trans is an effort to be a transporter ;-) "; }
+-	function GetVersion() { return 300101; }
+-	function GetAPIVersion() { return "14"; }
++	function GetName() { return "Transport Empire"; }
++	function GetShortName() { return "TPEI"; }
++	function GetDescription() { return "Transport Empire builds passenger bus, aircraft and ship services. Rail, trams and road freight are excluded."; }
++	function GetVersion() { return 300102; }
++	function GetAPIVersion() { return "13"; }
+@@ -25,10 +25,10 @@
+ 			AddSetting( {
+ 				name = v + " Vehicle",
+ 				description = "Allow build " + v + " vehicle",
+-				easy_value = 1,
+-				medium_value = 1,
+-				hard_value = 1,
+-				custom_value = 1,
++				easy_value = (v == "Rail" ? 0 : 1),
++				medium_value = (v == "Rail" ? 0 : 1),
++				hard_value = (v == "Rail" ? 0 : 1),
++				custom_value = (v == "Rail" ? 0 : 1),
+ 				flags = AICONFIG_BOOLEAN + AICONFIG_INGAME
+ 			});
+ 		}
+diff -ruN openttd-original/AI-Trans-260626/main.nut openttd-work/AI-Trans-260626/main.nut
+--- openttd-original/AI-Trans-260626/main.nut
++++ openttd-work/AI-Trans-260626/main.nut
+@@ -2,6 +2,7 @@
+ 	This file is part of Trans AI
+  *
+  *  Copyright 2009-2018 fanio zilla <fanio.zilla@gmail.com>
++ *  Copyright 2026 Transport Empire contributors
+  *
+  *  @see license.txt
+  */
+diff -ruN openttd-original/AI-Trans-260626/manager/roadconnector.nut openttd-work/AI-Trans-260626/manager/roadconnector.nut
+--- openttd-original/AI-Trans-260626/manager/roadconnector.nut
++++ openttd-work/AI-Trans-260626/manager/roadconnector.nut
+@@ -26,12 +26,9 @@
+ 	function On_Start() {
+ 		if (Service.IsNotAllowed(_V_Type)) return;
+-		if (_Track == -1) {
+-			if (AIRoad.GetCurrentRoadType() == AIRoad.ROADTYPE_TRAM) {
+-				AIRoad.SetCurrentRoadType(AIRoad.ROADTYPE_ROAD);
+-			} else if (AIRoad.IsRoadTypeAvailable(AIRoad.ROADTYPE_TRAM)) {
+-				AIRoad.SetCurrentRoadType(AIRoad.ROADTYPE_TRAM);
+-			}
+-			_Track = AIRoad.GetCurrentRoadType();
+-		}
++		// Transport Empire uses buses only. Force standard roads even after a saved state.
++		AIRoad.SetCurrentRoadType(AIRoad.ROADTYPE_ROAD);
++		_Track = AIRoad.ROADTYPE_ROAD;
+ 		Info ("using", CLString.RoadTrackType(_Track));
+diff -ruN openttd-original/AI-Trans-260626/utilities/const.nut openttd-work/AI-Trans-260626/utilities/const.nut
+--- openttd-original/AI-Trans-260626/utilities/const.nut
++++ openttd-work/AI-Trans-260626/utilities/const.nut
+@@ -26,7 +26,7 @@
+ 	RailStationDir = [AIRail.RAILTRACK_NE_SW, AIRail.RAILTRACK_NW_SE],
+ 	
+ 	/** AIRoad type list */
+-	 RoadTypeList = [AIRoad.ROADTYPE_ROAD, AIRoad.ROADTYPE_TRAM],
++	 RoadTypeList = [AIRoad.ROADTYPE_ROAD],
+diff -ruN openttd-original/AI-Trans-260626/utilities/service.nut openttd-work/AI-Trans-260626/utilities/service.nut
+--- openttd-original/AI-Trans-260626/utilities/service.nut
++++ openttd-work/AI-Trans-260626/utilities/service.nut
+@@ -39,7 +39,7 @@
+ 		TaskManager.New(RoadConnector());
+ 		TaskManager.New(AirConnector());
+ 		TaskManager.New(WaterConnector());
+-		TaskManager.New(RailFirstConnector());
++		// Rail is intentionally excluded from Transport Empire. Do not schedule a rail builder.
+@@ -279,7 +279,12 @@
+ 			conn._current.Track = -1;
+ 			return;
+ 		}
+-		cargoes.Valuate(XCargo.MatchSetting);
++		// Keep road services passenger-only while allowing aircraft and ships to carry freight.
++		if (conn._current.VhcType == AIVehicle.VT_ROAD) {
++			cargoes.Valuate(XCargo.MatchPassenger);
++		} else {
++			cargoes.Valuate(XCargo.MatchSetting);
++		}
+ 		cargoes.KeepValue(1);
