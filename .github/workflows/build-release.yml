@@ -1,0 +1,62 @@
+name: Build and publish Transport Empire
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Transport Empire
+        uses: actions/checkout@v4
+
+      - name: Set up build tools
+        run: sudo apt-get update && sudo apt-get install -y patch tar curl
+
+      - name: Download pinned Trans AI source
+        env:
+          UPSTREAM_COMMIT: fe134dd50a9e1a0500d0db995fafb00f6352fdff
+        run: |
+          curl --fail --location --retry 3 \
+            "https://github.com/fanioz/AI-Trans/archive/${UPSTREAM_COMMIT}.tar.gz" \
+            --output upstream.tar.gz
+          mkdir upstream
+          tar -xzf upstream.tar.gz --strip-components=1 -C upstream
+
+      - name: Apply Transport Empire changes
+        run: |
+          patch --batch --forward -p2 -d upstream < patches/0001-transport-empire-scope.patch
+
+      - name: Validate source and package
+        run: |
+          set -euo pipefail
+          test -f upstream/info.nut
+          test -f upstream/main.nut
+          grep -Fq 'function GetName() { return "Transport Empire"; }' upstream/info.nut
+          grep -Fq 'function GetShortName() { return "TPEI"; }' upstream/info.nut
+          grep -Fq 'function GetAPIVersion() { return "13"; }' upstream/info.nut
+          ! grep -R 'ROADTYPE_TRAM' upstream/manager/roadconnector.nut upstream/utilities/const.nut
+          ! grep -Fq 'TaskManager.New(RailFirstConnector())' upstream/utilities/service.nut
+          mkdir package
+          cp -a upstream/. package/
+          tar -cf Transport-Empire-300102.tar -C package .
+          tar -tf Transport-Empire-300102.tar | grep -Eq '^\./?info.nut$'
+          tar -tf Transport-Empire-300102.tar | grep -Eq '^\./?main.nut$'
+          sha256sum Transport-Empire-300102.tar > Transport-Empire-300102.tar.sha256
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${GITHUB_SHA::12}"
+          gh release create "$TAG" \
+            Transport-Empire-300102.tar \
+            Transport-Empire-300102.tar.sha256 \
+            --title "Transport Empire pre-release ${GITHUB_SHA::12}" \
+            --notes "Automated package built from pinned Trans AI source with the Transport Empire scope patch. This is a pre-release and has not been runtime-validated in OpenTTD 13.4." \
+            --prerelease
