@@ -42,7 +42,26 @@ def executable():
     raise RuntimeError("OpenTTD was not found. Install OpenTTD first, then rerun this installer.")
 
 
+def ensure_game_closed():
+    proc_root = "/proc"
+    if not os.path.isdir(proc_root):
+        return
+    for entry in os.scandir(proc_root):
+        if not entry.name.isdigit():
+            continue
+        try:
+            with open(os.path.join(entry.path, "comm"), encoding="utf-8") as handle:
+                process_name = handle.read().strip().lower()
+        except (OSError, UnicodeError):
+            continue
+        if process_name == "openttd":
+            raise RuntimeError(
+                "Close OpenTTD before installing its libraries, then rerun this installer."
+            )
+
+
 def main():
+    ensure_game_closed()
     command = executable() + ["-D", "-x"]
     master, slave = pty.openpty()
     process = subprocess.Popen(
@@ -87,7 +106,7 @@ def main():
             raise RuntimeError("OpenTTD could not start its temporary content session.")
 
         print("Connecting to OpenTTD's online content catalogue...")
-        send("content update")
+        send("content update ailib")
         update_log = read_until(
             "Content server connection closed.", 120, "updating the content catalogue"
         )
