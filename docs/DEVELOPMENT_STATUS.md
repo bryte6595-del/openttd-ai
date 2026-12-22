@@ -23,7 +23,7 @@ The original archive was found in the user's Library and materialized for inspec
   - AILib List 3
   - AILib.String 2
 
-All three dependency packages were located in the OpenTTD online content catalogue. They are dependencies, not included inside the AI archive; OpenTTD should resolve them when installing through its content downloader.
+All three dependency packages were located in the OpenTTD online content catalogue. They are not bundled inside the AI archive. The Linux installer selects them through OpenTTD's content manager, which recursively handles missing dependencies.
 
 ## Implemented scope patch
 
@@ -49,7 +49,7 @@ Changes:
 - Simulated the dedicated-server console workflow in CI: catalogue update, library selection, dependency download, and installed-state verification passed.
 - Ran a real integration test on a clean Ubuntu runner with OpenTTD installed. OpenTTD fetched AILibCommon 2, AILibList 3, and AILib.String 2 from BaNaNaS and reported all three as Installed.
 
-These are source/package-structure checks only. They do not prove gameplay behavior.
+The real integration test verifies dependency downloads and installed state. None of these checks prove Transport Empire gameplay behavior.
 
 ## Current pre-release package
 
@@ -92,13 +92,8 @@ Added:
 - `install.sh`: Linux installer that finds the latest published GitHub build, validates the archive contains `info.nut` and `main.nut` at its root, and installs it into the detected OpenTTD user data directory.
 - `scripts/install-ai-libraries.py`: launches a temporary OpenTTD dedicated-server session, updates the AI-library catalogue, selects the three required libraries, lets OpenTTD auto-select dependencies, downloads the content, and verifies that each library is marked Installed. The session exits without saving game configuration.
 
-The installer command is:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
-```
-
 The one-command Linux installer is available:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
 ```
