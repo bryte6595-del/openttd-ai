@@ -30,7 +30,7 @@ jobs:
 
       - name: Apply Transport Empire changes
         run: |
-          patch --batch --forward -p2 -d upstream < patches/0001-transport-empire-scope.patch
+          patch --batch --forward -p1 -d upstream < patches/0001-transport-empire-scope.patch
 
       - name: Validate source and package
         run: |
