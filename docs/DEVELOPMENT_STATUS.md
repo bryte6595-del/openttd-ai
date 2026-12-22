@@ -46,6 +46,8 @@ Changes:
 - Searched the source for the API 14 additions listed in the OpenTTD API changelog; none of the listed API 14-only symbols were found.
 - Inspected the generated installer TAR: `info.nut` and `main.nut` are at the archive root, all 52 AI files are present, and the earlier extra-directory-level packaging defect is fixed.
 - Confirmed the installer ZIP contains `INSTALL.txt` and `ai/Transport-Empire-300102.tar`.
+- Simulated the dedicated-server console workflow in CI: catalogue update, library selection, dependency download, and installed-state verification passed.
+- Ran a real integration test on a clean Ubuntu runner with OpenTTD installed. OpenTTD fetched AILibCommon 2, AILibList 3, and AILib.String 2 from BaNaNaS and reported all three as Installed.
 
 These are source/package-structure checks only. They do not prove gameplay behavior.
 
@@ -60,10 +62,11 @@ This is a structurally corrected local pre-release package. It is not published 
 
 OpenTTD's script environment uses Squirrel 2.2.5 and interprets AI scripts directly; a separately compiled AI binary is not a release requirement. A newer Squirrel 3.x compiler would not be a reliable substitute for the target runtime.
 
-The current build environment has no OpenTTD 13.4 executable or installed OpenTTD runtime. The AI has therefore not been launched in the target game.
+The GitHub integration runner has tested the dependency installer against the Ubuntu-packaged OpenTTD runtime. This verifies the automated BaNaNaS download path, but it is not a gameplay test and does not replace a test on the target OpenTTD 13.4 version or on the user's Linux Mint installation.
 
 Not yet tested:
-- AI startup and dependency resolution.
+- Transport Empire startup in OpenTTD 13.4.
+- AI library imports from inside a running Transport Empire instance.
 - Bus routes and passenger service.
 - Aircraft and ship routes on suitable maps.
 - Company finances, vehicle replacement, save/load behavior, and long-game stability.
@@ -87,6 +90,7 @@ Retain the upstream Trans AI GPL-2.0 license and original copyright notices in a
 Added:
 - `.github/workflows/build-release.yml`: downloads the pinned upstream source commit, applies the committed scope patch, performs package-level checks, creates the AI TAR, calculates SHA-256, and publishes a GitHub pre-release asset.
 - `install.sh`: Linux installer that finds the latest published GitHub build, validates the archive contains `info.nut` and `main.nut` at its root, and installs it into the detected OpenTTD user data directory.
+- `scripts/install-ai-libraries.py`: launches a temporary OpenTTD dedicated-server session, updates the AI-library catalogue, selects the three required libraries, lets OpenTTD auto-select dependencies, downloads the content, and verifies that each library is marked Installed. The session exits without saving game configuration.
 
 The installer command is:
 
@@ -94,4 +98,8 @@ The installer command is:
 curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
 ```
 
-The first GitHub Actions run has to complete successfully before a downloadable release asset exists. The installer does not silently claim to install the three external AILib packages; if they are absent, install them once through OpenTTD's **Check Online Content** screen. The GitHub workflow and installer have been committed, but their first live run and a full install on the user's machine are not yet verified.
+The one-command Linux installer is available:
+```bash
+curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
+```
+OpenTTD must already be installed and closed. The real BaNaNaS dependency-download flow has passed on a clean Ubuntu OpenTTD runtime. A full install and gameplay test on the user's Linux Mint system and the exact OpenTTD 13.4 target remain outstanding.
