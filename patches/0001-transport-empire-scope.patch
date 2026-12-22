@@ -32,7 +32,7 @@ diff --git a/ext/xcargo.nut b/ext/xcargo.nut
 diff --git a/info.nut b/info.nut
 --- a/info.nut
 +++ b/info.nut
-@@ -9,11 +9,11 @@
+@@ -9,8 +9,8 @@
  class Trans19 extends AIInfo
  {
  	function GetAuthor() { return "fanioz"; }
@@ -64,7 +64,7 @@ diff --git a/info.nut b/info.nut
 diff --git a/manager/roadconnector.nut b/manager/roadconnector.nut
 --- a/manager/roadconnector.nut
 +++ b/manager/roadconnector.nut
-@@ -26,12 +26,9 @@
+@@ -26,11 +26,6 @@
  	function On_Start() {
  		if (Service.IsNotAllowed(_V_Type)) return;
 -		if (_Track == -1) {
@@ -82,7 +82,7 @@ diff --git a/manager/roadconnector.nut b/manager/roadconnector.nut
 diff --git a/utilities/const.nut b/utilities/const.nut
 --- a/utilities/const.nut
 +++ b/utilities/const.nut
-@@ -26,7 +26,7 @@
+@@ -26,4 +26,4 @@
  	RailStationDir = [AIRail.RAILTRACK_NE_SW, AIRail.RAILTRACK_NW_SE],
  	
  	/** AIRoad type list */
@@ -91,13 +91,13 @@ diff --git a/utilities/const.nut b/utilities/const.nut
 diff --git a/utilities/service.nut b/utilities/service.nut
 --- a/utilities/service.nut
 +++ b/utilities/service.nut
-@@ -39,7 +39,7 @@
+@@ -39,4 +39,4 @@
  		TaskManager.New(RoadConnector());
  		TaskManager.New(AirConnector());
  		TaskManager.New(WaterConnector());
 -		TaskManager.New(RailFirstConnector());
 +		// Rail is intentionally excluded from Transport Empire. Do not schedule a rail builder.
-@@ -279,7 +279,12 @@
+@@ -279,5 +279,10 @@
  			conn._current.Track = -1;
  			return;
  		}
