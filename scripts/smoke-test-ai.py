@@ -108,6 +108,13 @@ def main():
         check_errors(map_log)
         time.sleep(10)
 
+        send("list_dirs")
+        send("echo __TRANSPORT_EMPIRE_DIRS_END__")
+        dirs_log = read_until(
+            "__TRANSPORT_EMPIRE_DIRS_END__", 30, "reading OpenTTD data directories"
+        )
+        print("OpenTTD directory report:\\n" + dirs_log, flush=True)
+
         send("rescan_ai")
         send("list_ai")
         send("echo __TRANSPORT_EMPIRE_AI_LIST_END__")
