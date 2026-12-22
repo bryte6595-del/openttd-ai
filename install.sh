@@ -63,7 +63,7 @@ tar -tf "$archive" | grep -Eq '^\./?main.nut$' || {
 mkdir -p "$DATA_DIR/ai"
 install -m 0644 "$archive" "$DATA_DIR/ai/$ASSET"
 
-printf '\nInstalling Transport Empire's required AI libraries...\n'
+printf '\nInstalling Transport Empire AI libraries...\n'
 curl --fail --silent --show-error --location --retry 3 \
   "https://raw.githubusercontent.com/$REPO/main/scripts/install-ai-libraries.py" \
   --output "$tmp_dir/install-ai-libraries.py"
