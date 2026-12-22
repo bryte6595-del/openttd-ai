@@ -50,7 +50,7 @@ for release in releases:
 if not candidates:
     raise SystemExit("No complete packaged release is published yet.")
 _, package_url, checksum_url = max(candidates, key=lambda item: item[0])
-print(package_url + "\\t" + checksum_url)
+print(package_url + "\t" + checksum_url)
 ' <<<"$release_json")"
   IFS=$'\t' read -r asset_url checksum_url <<<"$asset_info"
 fi
