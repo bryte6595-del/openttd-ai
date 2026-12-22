@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install Transport Empire's BaNaNaS AI libraries through OpenTTD itself."""
 
+import fcntl
 import os
 import pty
 import re
@@ -75,6 +76,7 @@ def main():
         stderr=slave,
         close_fds=True,
         start_new_session=True,
+        preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),
     )
     os.close(slave)
     buffer = ""
