@@ -19,9 +19,21 @@ Transport Empire is intended to focus on:
 
 Rail, tram, and road freight/truck operation are excluded from the target design.
 
+## Install on Linux
+
+Once the first automated GitHub release has completed, install with one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
+```
+
+The installer downloads the latest packaged build and places it in the OpenTTD AI directory. The three required libraries still need a one-time install through **OpenTTD → AI Settings → Check Online Content** if they are not already present. The installer checks the downloaded TAR before installing it.
+
+The package is currently distributed as a GitHub pre-release, not through BaNaNaS. The first Actions build must finish successfully before the command can download a release asset.
+
 ## Pre-release package
 
-The local package is named `Transport-Empire-pre-release-install-v2.zip`. It contains the AI TAR archive and installation notes. It is not a BaNaNaS release and has not passed runtime testing.
+The earlier local package `Transport-Empire-pre-release-install-v2.zip` remains available as a manual fallback. Neither package has passed runtime testing.
 
 Required libraries:
 - AILib Common 2
