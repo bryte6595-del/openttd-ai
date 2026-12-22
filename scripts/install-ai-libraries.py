@@ -190,19 +190,27 @@ def main():
                     buffer += os.read(master, 65536).decode("utf-8", "replace")
 
         send("rescan_ai")
-        send("list_ai_libs")
-        send("echo __TRANSPORT_EMPIRE_LIBRARIES_END__")
-        library_log = read_until(
-            "__TRANSPORT_EMPIRE_LIBRARIES_END__", 30, "verifying installed AI libraries"
+        send("content state")
+        send("echo __TRANSPORT_EMPIRE_INSTALLED_END__")
+        installed_log = read_until(
+            "__TRANSPORT_EMPIRE_INSTALLED_END__", 30, "verifying installed content"
         )
-        missing_after_scan = [
-            name for name in ("AILibCommon", "AILibList", "AILib.String")
-            if name not in library_log
+        installed = set()
+        for line in ANSI.sub("", installed_log).replace("\\r", "").splitlines():
+            match = ROW.match(line)
+            if match:
+                _, state, _, unique_id = match.groups()
+                if unique_id.upper() in LIBRARIES and state.strip() == "Installed":
+                    installed.add(unique_id.upper())
+        missing_after_download = [
+            name for uid, name in LIBRARIES.items() if uid not in installed
         ]
-        if missing_after_scan:
+        if missing_after_download:
             raise RuntimeError(
-                "OpenTTD downloaded the content but did not register: "
-                + ", ".join(missing_after_scan)
+                "OpenTTD did not mark these libraries as installed: "
+                + ", ".join(missing_after_download)
+                + "; content state was: "
+                + repr(installed_log[:1200])
             )
         send("quit")
         try:
