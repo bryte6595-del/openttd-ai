@@ -29,8 +29,10 @@ jobs:
       - name: Verify the target OpenTTD version
         run: openttd --version | tee /tmp/openttd-version && grep -F '13.4' /tmp/openttd-version
 
-      - name: Run the complete one-command installer
-        run: bash install.sh
+      - name: Run the exact one-command installation path
+        run: |
+          set -o pipefail
+          curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
 
       - name: Start Transport Empire in OpenTTD 13.4
         run: python3 scripts/smoke-test-ai.py
