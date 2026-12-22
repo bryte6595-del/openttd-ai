@@ -12,9 +12,9 @@ import termios
 import time
 
 LIBRARIES = {
-    "434c4346": "AILib Common 2",
-    "434c414c": "AILib List 3",
-    "434c5346": "AILib.String 2",
+    "434C4346": "AILib Common 2",
+    "434C414C": "AILib List 3",
+    "434C5346": "AILib.String 2",
 }
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 ROW = re.compile(r"^\s*(\d+),\s*AI library,\s*([^,]+),\s*([^,]+),\s*([0-9a-fA-F]{8}),")
