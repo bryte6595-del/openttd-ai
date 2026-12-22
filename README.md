@@ -4,7 +4,7 @@ A derived AI project based on Trans AI, targeting OpenTTD 13.4.
 
 ## Current status
 
-A first scope patch and automated Linux installer are in place. Static source checks and package-layout checks pass, and the installer has passed a real BaNaNaS dependency-download test using OpenTTD on Ubuntu. **Transport Empire itself has not yet been launched or tested in OpenTTD 13.4**, so gameplay functionality is not yet verified.
+A first scope patch and automated Linux installer are in place. Static source checks and package-layout checks pass, and the installer has passed a real BaNaNaS dependency-download test on OpenTTD 13.4 under Ubuntu 24.04. **Transport Empire itself has not yet been launched or tested in OpenTTD 13.4**, so gameplay functionality is not yet verified.
 
 - [Development status](docs/DEVELOPMENT_STATUS.md)
 - [Pre-release installation guide](docs/INSTALL_PRE_RELEASE.md)
