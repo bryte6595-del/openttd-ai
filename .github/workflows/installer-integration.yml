@@ -36,3 +36,6 @@ jobs:
 
       - name: Start Transport Empire in OpenTTD 13.4
         run: python3 scripts/smoke-test-ai.py
+
+      - name: Verify the first passenger bus route
+        run: python3 scripts/route-smoke-test-ai.py
