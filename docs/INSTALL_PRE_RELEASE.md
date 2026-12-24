@@ -21,8 +21,8 @@ This installs Transport Empire and automatically downloads its required AI libra
 3. Open your file manager and extract the ZIP into your OpenTTD user data directory. The usual Linux location is:
    - `~/.local/share/openttd`
    - On older/non-XDG builds, it may be `~/.openttd`
-4. Confirm that the resulting path is `<OpenTTD user data directory>/ai/Transport-Empire-300102.tar`.
-5. Do not extract the inner `.tar` file. OpenTTD reads AI packages directly from TAR archives.
+4. Create `<OpenTTD user data directory>/ai/Transport-Empire`.
+5. Extract the inner `Transport-Empire-300102.tar` into that directory. Confirm that `info.nut` and `main.nut` are directly inside it.
 6. If using the manual ZIP route, start OpenTTD and open **AI Settings** → **Check Online Content**. Find and install these three libraries:
    - AILib Common 2
    - AILib List 3
@@ -43,6 +43,6 @@ If OpenTTD was already running after you copied the package, open the in-game co
 
 ## Important test limitation
 
-This is an early pre-release and is not published on BaNaNaS. The automatic dependency installer has been tested against OpenTTD 13.4, but Transport Empire itself has not yet been launched in a 13.4 game. The AI's gameplay compatibility remains unverified.
+This is an early pre-release and is not published on BaNaNaS. The automatic installer and initial AI startup have passed a headless OpenTTD 13.4 test. Bus routes, aircraft, ships, company finances, and long-game behavior remain unverified.
 
 If the AI fails to appear or start, capture the AI Debug log. Do not delete or overwrite your existing OpenTTD files to troubleshoot this pre-release.
