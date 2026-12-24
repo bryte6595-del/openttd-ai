@@ -74,11 +74,11 @@ printf 'Verifying package integrity...\n'
 # Write the full listing to a file before searching. With pipefail, grep -q
 # can close tar's output early and make a valid archive look corrupt.
 tar -tf "$archive" > "$archive_list"
-grep -Eq '^\./?info.nut$' "$archive_list" || {
+grep -Eq '^(\\./)?info.nut$' "$archive_list" || {
   printf 'Downloaded package is invalid: info.nut is missing at the archive root.\n' >&2
   exit 1
 }
-grep -Eq '^\./?main.nut$' "$archive_list" || {
+grep -Eq '^(\\./)?main.nut$' "$archive_list" || {
   printf 'Downloaded package is invalid: main.nut is missing at the archive root.\n' >&2
   exit 1
 }
