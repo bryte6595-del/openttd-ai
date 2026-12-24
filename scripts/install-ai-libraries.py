@@ -201,7 +201,7 @@ def main():
             "__TRANSPORT_EMPIRE_INSTALLED_END__", 30, "verifying installed content"
         )
         installed = set()
-        for line in ANSI.sub("", installed_log).replace("\\r", "").splitlines():
+        for line in ANSI.sub("", installed_log).replace("\r", "").splitlines():
             match = ROW.match(line)
             if match:
                 _, state, _, unique_id = match.groups()
