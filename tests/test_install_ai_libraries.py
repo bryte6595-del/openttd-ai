@@ -14,16 +14,16 @@ FAKE_OPENTTD = r'''#!/usr/bin/env python3
 import sys
 
 libraries = {
-    "101": ("AILibCommon", "46434c43"),
-    "102": ("AILibList", "4c414c43"),
-    "103": ("AILib.String", "46534c43"),
+    "101": ("AILibCommon", "434c4346"),
+    "102": ("AILibList", "434c414c"),
+    "103": ("AILib.String", "434c5346"),
 }
 selected = []
 downloaded = False
 
 for raw in sys.stdin:
     command = raw.strip()
-    if command == "content update ailib":
+    if command == "content update":
         print("Content server connection established.", flush=True)
         print("Content server connection closed.", flush=True)
     elif command == "content state":
