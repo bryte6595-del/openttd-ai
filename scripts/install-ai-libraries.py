@@ -12,10 +12,12 @@ import sys
 import termios
 import time
 
+# The console prints the numeric unique_id in host-order hex, byte-reversed
+# from the IDs shown on the BaNaNaS website.
 LIBRARIES = {
-    "434C4346": "AILib Common 2",
-    "434C414C": "AILib List 3",
-    "434C5346": "AILib.String 2",
+    "46434C43": "AILib Common 2",
+    "4C414C43": "AILib List 3",
+    "46534C43": "AILib.String 2",
 }
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 ROW = re.compile(r"^\s*(\d+),\s*AI library,\s*([^,]+),\s*([^,]+),\s*([0-9a-fA-F]{8}),")
