@@ -83,8 +83,14 @@ grep -Eq '^(\./)?main.nut$' "$archive_list" || {
   exit 1
 }
 
-mkdir -p "$DATA_DIR/ai"
-install -m 0644 "$archive" "$DATA_DIR/ai/$ASSET"
+AI_DIR="$DATA_DIR/ai/Transport-Empire"
+rm -rf "$AI_DIR"
+mkdir -p "$AI_DIR"
+tar -xf "$archive" -C "$AI_DIR" --no-same-owner --no-same-permissions
+test -f "$AI_DIR/info.nut" && test -f "$AI_DIR/main.nut" || {
+  printf 'Package extraction failed: required AI files are missing.\\n' >&2
+  exit 1
+}
 
 # A piped install (curl | bash) has no local helper file, so fetch the
 # matching helper from this repository. A checked-out clone uses its own copy.
