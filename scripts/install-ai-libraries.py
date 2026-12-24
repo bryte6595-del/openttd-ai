@@ -117,7 +117,7 @@ def main():
             raise RuntimeError("OpenTTD could not start its temporary content session.")
 
         print("Connecting to OpenTTD's online content catalogue...")
-        send("content update")
+        send("content update ailib")
         update_log = read_until(
             "Content server connection closed.", 120, "updating the content catalogue"
         )
