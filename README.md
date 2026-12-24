@@ -4,7 +4,7 @@ A derived AI project based on Trans AI, targeting OpenTTD 13.4.
 
 ## Current status
 
-A first scope patch and automated Linux installer are in place. Static source checks, package-layout checks, and a simulated dependency-installer test pass. The dependency installer has **not yet been validated against a live OpenTTD installation**. Transport Empire itself has also not yet been launched in OpenTTD 13.4, so gameplay functionality is not yet verified.
+The one-command Linux installer has passed an end-to-end test on Ubuntu 24.04 with OpenTTD 13.4. The test verified the package checksum, extracted the AI into OpenTTD's scanned AI directory, downloaded all three real BaNaNaS libraries, and confirmed that Transport Empire started an AI company. Actual route operation and long-game behavior remain untested.
 
 - [Development status](docs/DEVELOPMENT_STATUS.md)
 - [Pre-release installation guide](docs/INSTALL_PRE_RELEASE.md)
@@ -27,13 +27,13 @@ Install with one command:
 curl -fsSL https://raw.githubusercontent.com/bryte6595-del/openttd-ai/main/install.sh | bash
 ```
 
-The installer checks and installs the packaged AI, then launches a temporary OpenTTD dedicated-server session to fetch AILib Common 2, AILib List 3, AILib.String 2, and any missing transitive libraries from the official online content service. It verifies that OpenTTD marks all three libraries as Installed before finishing. OpenTTD must already be installed and closed while the installer runs. Native Linux and Flatpak installations are supported.
+The installer verifies and extracts the AI into `ai/Transport-Empire`, then launches a temporary OpenTTD dedicated-server session to fetch AILib Common 2, AILib List 3, AILib.String 2, and any missing transitive libraries from the official online content service. It verifies that OpenTTD marks all three libraries as Installed before finishing. OpenTTD must already be installed and closed while the installer runs. Native Linux and Flatpak installations are supported.
 
 The AI package is currently distributed as a GitHub pre-release, not through BaNaNaS. The installer downloads the latest published pre-release automatically.
 
 ## Pre-release package
 
-The earlier local package `Transport-Empire-pre-release-install-v2.zip` remains available as a manual fallback. Neither package has passed runtime testing.
+The current GitHub pre-release is [build-d925bf6015c9](https://github.com/bryte6595-del/openttd-ai/releases/tag/build-d925bf6015c9). It has passed the installation and AI-startup smoke test. Bus routes, aircraft, ships, finances, and long-game stability still need testing. The earlier local ZIP remains a manual fallback.
 
 Required libraries:
 - AILib Common 2
@@ -42,7 +42,7 @@ Required libraries:
 
 ## Next validation gate
 
-The next gate is a real OpenTTD 13.4 runtime smoke test: confirm the AI loads, resolves its libraries, starts a company, and attempts a bus route. Aircraft and ship behavior, finances, save/load, vehicle replacement, and long-game stability follow after startup is clean.
+The next gate is a real passenger-bus route test in OpenTTD 13.4. Aircraft and ship behavior, finances, save/load, vehicle replacement, and long-game stability follow after bus service is confirmed.
 
 ## License
 
