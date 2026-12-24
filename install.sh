@@ -111,5 +111,5 @@ else
 fi
 
 printf '\nTransport Empire and its required libraries are installed.\n'
-printf 'AI package: %s/ai/%s\n' "$DATA_DIR" "$ASSET"
+printf 'AI package: %s/ai/Transport-Empire\n' "$DATA_DIR"
 printf 'Restart OpenTTD, select Transport Empire in an AI slot, and start a new game.\n'
