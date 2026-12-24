@@ -36,8 +36,8 @@ If OpenTTD was already running after you copied the package, open the in-game co
 
 1. Close OpenTTD.
 2. Extract the outer ZIP into `Documents\OpenTTD`.
-3. Confirm the package is at `Documents\OpenTTD\ai\Transport-Empire-300102.tar`.
-4. Do not extract the inner TAR.
+3. Create `Documents\\OpenTTD\\ai\\Transport-Empire`.
+4. Extract `Transport-Empire-300102.tar` into that directory and confirm `info.nut` and `main.nut` are directly inside it.
 5. Start OpenTTD and install the same three libraries through **AI Settings** → **Check Online Content**.
 6. Select Transport Empire in an AI company slot and start a new game.
 
