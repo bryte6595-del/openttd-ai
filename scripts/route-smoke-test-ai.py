@@ -130,6 +130,7 @@ def main():
                 + repr(ai_list[-1600:])
             )
 
+        send("debug_level script=4")
         send('start_ai "Transport Empire"')
         send("echo __TRANSPORT_EMPIRE_ROUTE_START_END__")
         start_log = read_until(
@@ -143,6 +144,7 @@ def main():
         )
         deadline = time.monotonic() + 300
         last_company_log = ""
+        last_progress = time.monotonic()
         while time.monotonic() < deadline:
             send("companies")
             send("echo __TRANSPORT_EMPIRE_ROUTE_COMPANIES_END__")
@@ -166,6 +168,9 @@ def main():
                             flush=True,
                         )
                         return 0
+            if time.monotonic() - last_progress >= 30:
+                print("Route test progress: " + repr(last_company_log[-500:]), flush=True)
+                last_progress = time.monotonic()
             time.sleep(5)
 
         diagnostic = "\n".join(history[-8:])
